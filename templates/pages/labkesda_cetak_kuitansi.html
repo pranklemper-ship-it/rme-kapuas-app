@@ -1,0 +1,32 @@
+{{define "layout"}}{{template "labkesda" .}}{{end}}
+{{define "content"}}
+<div class="row-actions no-print">
+  <a class="btn btn-ghost btn-sm" href="/labkesda/spesimen/{{urlquery .S.Kode}}">{{icon "arrow-left"}} Kembali</a>
+  <button class="btn btn-primary btn-sm" type="button" data-print>{{icon "printer"}} Cetak kuitansi</button>
+</div>
+<article class="card sbbk" aria-labelledby="h-cetak-kuitansi">
+  <h1 id="h-cetak-kuitansi">Kuitansi Retribusi Laboratorium</h1>
+  <p class="muted small">Labkesda Kabupaten Kapuas · Nomor kuitansi <strong class="mono">{{.S.Kode}}</strong> · Perda Kab. Kapuas No. 9 Tahun 2025</p>
+  <dl class="sbbk-meta">
+    <div><dt>Pasien</dt><dd>{{.S.NamaSamar}} · RM <span class="mono">{{.S.NoRM}}</span></dd></div>
+    <div><dt>Waktu pembayaran</dt><dd>{{tgl .S.Bayar.Waktu}} {{jam .S.Bayar.Waktu}}</dd></div>
+    <div><dt>Metode</dt><dd>Tunai (lunas)</dd></div>
+    <div><dt>Diterima oleh</dt><dd>{{.S.Bayar.Oleh}}</dd></div>
+  </dl>
+  <table class="lk-tbl compact">
+    <thead><tr><th>No</th><th>Kode</th><th>Pemeriksaan</th><th class="r">Tarif</th></tr></thead>
+    <tbody>{{range $i, $t := .RincianTarif}}<tr>
+      <td>{{add $i 1}}</td>
+      <td class="mono small">{{$t.Kode}}</td>
+      <td>{{$t.Uraian}}</td>
+      <td class="r num">{{rupiah $t.Tarif}}</td>
+    </tr>{{end}}</tbody>
+    <tfoot><tr><th colspan="3">Total dibayar</th><th class="r num">{{rupiah .S.Bayar.Jumlah}}</th></tr></tfoot>
+  </table>
+  <div class="sbbk-ttd">
+    <div><p>Petugas penerima</p><p class="sbbk-garis">{{.S.Bayar.Oleh}}</p></div>
+    <div><p>Pembayar</p><p class="sbbk-garis">&nbsp;</p></div>
+  </div>
+  <p class="muted small">Simpan kuitansi ini sebagai bukti pembayaran sah retribusi layanan pasien mandiri.</p>
+</article>
+{{end}}

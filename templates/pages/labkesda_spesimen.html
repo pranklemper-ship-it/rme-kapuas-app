@@ -2,7 +2,12 @@
 {{define "content"}}
 <header class="ws-head loket-head">
   <div class="loket-title"><h1>{{icon "scan-line"}} Spesimen <span class="mono">{{.S.Kode}}</span></h1><p class="muted small">{{.AsalNm}} · {{.S.NamaSamar}} · {{.S.JK}} · {{.S.Umur}}</p></div>
-  <a class="btn btn-ghost btn-sm" href="/labkesda">Kembali ke daftar</a>
+  <div class="row-actions no-print">
+    {{if ne .S.Status "DITOLAK"}}<a class="btn btn-outline btn-sm" href="/labkesda/spesimen/{{urlquery .S.Kode}}/label">{{icon "printer"}} Cetak label</a>{{end}}
+    {{if and .S.Mandiri .S.Bayar}}<a class="btn btn-outline btn-sm" href="/labkesda/spesimen/{{urlquery .S.Kode}}/kuitansi">{{icon "file-text"}} Cetak kuitansi</a>{{end}}
+    {{if eq .S.Status "SELESAI"}}<a class="btn btn-primary btn-sm" href="/labkesda/spesimen/{{urlquery .S.Kode}}/cetak">{{icon "printer"}} Cetak hasil</a>{{end}}
+    <a class="btn btn-ghost btn-sm" href="/labkesda">Kembali ke daftar</a>
+  </div>
 </header>
 {{if .Berhasil}}<p class="form-note ok" role="status">{{icon "badge-check"}} {{.Berhasil}}</p>{{end}}
 {{if .Pesan}}<p class="form-note warn" role="alert">{{.Pesan}}</p>{{end}}

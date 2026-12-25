@@ -1,0 +1,18 @@
+{{define "layout"}}{{template "labkesda" .}}{{end}}
+{{define "content"}}
+<div class="row-actions no-print">
+  <a class="btn btn-ghost btn-sm" href="/labkesda/spesimen/{{urlquery .S.Kode}}">{{icon "arrow-left"}} Kembali</a>
+  <button class="btn btn-primary btn-sm" type="button" data-print>{{icon "printer"}} Cetak label tabung</button>
+</div>
+<article class="card" aria-labelledby="h-cetak-label">
+  <h1 id="h-cetak-label">Label Tabung Spesimen</h1>
+  <p class="mono"><strong>{{.S.Kode}}</strong></p>
+  <dl class="sbbk-meta">
+    <div><dt>Asal</dt><dd>{{.AsalNm}}</dd></div>
+    <div><dt>Pasien</dt><dd>{{.S.NamaSamar}} · {{.S.JK}} · {{.S.Umur}}</dd></div>
+    <div><dt>Tanggal</dt><dd>{{tgl .S.Dibuat}} {{jam .S.Dibuat}}</dd></div>
+    <div><dt>Kode pemeriksaan</dt><dd class="mono">{{range $i, $k := .S.Tes}}{{if $i}}, {{end}}{{$k}}{{end}}</dd></div>
+  </dl>
+  <p class="muted small">Tempelkan label ini pada tabung spesimen. Tidak memuat NIK, alamat, maupun diagnosis pasien.</p>
+</article>
+{{end}}

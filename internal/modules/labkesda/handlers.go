@@ -49,6 +49,9 @@ func (h *Handler) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST "+Awalan+"/spesimen/{kode}/hasil", h.hasil)
 	mux.HandleFunc("POST "+Awalan+"/spesimen/{kode}/validasi", h.validasi)
 	mux.HandleFunc("POST "+Awalan+"/spesimen/{kode}/bayar", h.bayar)
+	mux.HandleFunc("GET "+Awalan+"/spesimen/{kode}/cetak", h.cetakHasil)
+	mux.HandleFunc("GET "+Awalan+"/spesimen/{kode}/label", h.cetakLabel)
+	mux.HandleFunc("GET "+Awalan+"/spesimen/{kode}/kuitansi", h.cetakKuitansi)
 	mux.HandleFunc("GET "+Awalan+"/mandiri", h.mandiri)
 	mux.HandleFunc("GET "+Awalan+"/mandiri/baru", h.mandiriBaruForm)
 	mux.HandleFunc("POST "+Awalan+"/mandiri/baru", h.mandiriBaruSimpan)
@@ -84,13 +87,17 @@ type page struct {
 	Rujukan []Baris
 
 	// Pendaftaran pasien mandiri.
-	Tarif    []TarifLab
-	Q        string
-	Hasil    []loket.Pasien
-	F, Err   map[string]string
-	DesaPil  []loket.DesaOpsi
-	Sensitif bool
-	Ceklis   []ItemCeklis
+	Tarif          []TarifLab
+	Q              string
+	Hasil          []loket.Pasien
+	F, Err         map[string]string
+	DesaPil        []loket.DesaOpsi
+	Sensitif       bool
+	Ceklis         []ItemCeklis
+	ValidatorNama  string
+	ValidatorWaktu time.Time
+	AdaValidator   bool
+	RincianTarif   []TarifLab
 }
 
 // Baris adalah satu spesimen pada daftar, dengan nama Puskesmas asal.
