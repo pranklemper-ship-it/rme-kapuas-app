@@ -233,6 +233,9 @@ func buatRekapLabkesdaXLSX(r RekapBulanan) ([]byte, error) {
 			return nil, fmt.Errorf("tulis angka ringkasan: %w", err)
 		}
 	}
+	if err := f.SetCellStr(sRingkas, "A14", "Catatan: basis tanggal pendaftaran spesimen; alur setor retribusi menunggu Daftar Keputusan #11; mode DB memuat 90 hari terakhir di memori."); err != nil {
+		return nil, fmt.Errorf("tulis catatan ringkasan: %w", err)
+	}
 
 	// Lembar 2: Per Asal
 	const sAsal = "Per Asal"

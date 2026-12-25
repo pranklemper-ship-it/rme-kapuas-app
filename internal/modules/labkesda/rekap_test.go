@@ -22,6 +22,8 @@ func TestAmanSelLabkesda(t *testing.T) {
 		{" =1+1", "' =1+1"},
 		{"\n=CMD", "'\n=CMD"},
 		{"\r+1", "'\r+1"},
+		{"\t=1", "'\t=1"},
+		{"+SUM(A1)", "'+SUM(A1)"},
 		{"@SUM(A1)", "'@SUM(A1)"},
 		{"-2", "'-2"},
 	}
@@ -47,7 +49,8 @@ func TestRekapBulananDanXLSXLabkesda(t *testing.T) {
 		}
 	}
 
-	// 2. Siapkan 1 rujukan selesai (b.kode), 1 mandiri lunas (Rp40.000), 1 mandiri belum bayar (Rp15.000).
+	// 2. Siapkan 1 rujukan selesai (b.kode), 1 mandiri lunas (Rp40.000), 1 mandiri belum bayar (Rp15.000),
+	//    dan 1 mandiri DITOLAK belum bayar (Rp15.000, tidak boleh masuk tagihan belum dibayar).
 	if _, err := b.s.Terima(ctx, b.kode, "Analis", olehLab); err != nil {
 		t.Fatal(err)
 	}
@@ -68,13 +71,20 @@ func TestRekapBulananDanXLSXLabkesda(t *testing.T) {
 	if _, err := b.s.Mandiri(ctx, pas, "", []string{"LK-01"}, "Loket", olehLab); err != nil {
 		t.Fatal(err)
 	}
+	spTolak, err := b.s.Mandiri(ctx, pas, "", []string{"LK-01"}, "Loket", olehLab)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := b.s.Tolak(ctx, spTolak.Kode, "Pasien batal periksa", "Analis", olehLab); err != nil {
+		t.Fatal(err)
+	}
 
 	// 3. Halaman HTML /labkesda/rekap menampilkan ringkasan tepat tanpa data pasien.
 	code, body := b.get("/labkesda/rekap?bulan="+bulan, lab)
 	if code != http.StatusOK {
 		t.Fatalf("GET /labkesda/rekap = %d, want 200", code)
 	}
-	for _, want := range []string{"Rp 40.000", "Rp 15.000", "Pasien mandiri", "Puskesmas Mantangai", "Daftar Keputusan #11"} {
+	for _, want := range []string{"Rp 40.000", "Rp 15.000", "Pasien mandiri", "Puskesmas Mantangai", "Daftar Keputusan #11", "90 hari terakhir"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("rekap HTML kurang %q", want)
 		}
@@ -105,7 +115,7 @@ func TestRekapBulananDanXLSXLabkesda(t *testing.T) {
 	if got := wb.GetSheetList(); strings.Join(got, "|") != strings.Join(wantSheets, "|") {
 		t.Fatalf("sheets = %v, want %v", got, wantSheets)
 	}
-	for cell, want := range map[string]string{"B3": "3", "B4": "1", "B5": "2", "B9": "1", "B11": "40000", "B12": "15000"} {
+	for cell, want := range map[string]string{"B3": "4", "B4": "1", "B5": "3", "B9": "1", "B10": "1", "B11": "40000", "B12": "15000"} {
 		if got, err := wb.GetCellValue("Ringkasan", cell); err != nil || got != want {
 			t.Errorf("Ringkasan!%s = %q (err=%v), want %q", cell, got, err, want)
 		}

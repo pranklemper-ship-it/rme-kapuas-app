@@ -7,7 +7,7 @@
   </div>
   <a class="btn btn-outline btn-sm" href="/labkesda/rekap/ekspor.xlsx?bulan={{urlquery .Bulan}}" download>{{icon "file-text"}} Unduh Excel (.xlsx)</a>
 </header>
-<p class="demo-banner" role="note">{{icon "info"}} Ringkasan agregat bulanan tanpa data pasien. Alur penyetoran retribusi ke kas daerah masih menunggu keputusan Dinkes (Daftar Keputusan #11).</p>
+<p class="demo-banner" role="note">{{icon "info"}} Ringkasan agregat bulanan (basis tanggal pendaftaran spesimen) tanpa data pasien. Pada mode database, data yang dimuat di memori saat server mulai adalah 90 hari terakhir; bulan lebih lama memerlukan kueri riwayat database. Alur penyetoran retribusi ke kas daerah masih menunggu keputusan Dinkes (Daftar Keputusan #11).</p>
 
 <form class="inline-form" method="get" action="/labkesda/rekap">
   <label class="small muted" for="bulan">Bulan</label>
