@@ -50,6 +50,8 @@ func (h *Handler) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST "+Awalan+"/spesimen/{kode}/validasi", h.validasi)
 	mux.HandleFunc("POST "+Awalan+"/spesimen/{kode}/bayar", h.bayar)
 	mux.HandleFunc("GET "+Awalan+"/mandiri", h.mandiri)
+	mux.HandleFunc("GET "+Awalan+"/rekap", h.rekap)
+	mux.HandleFunc("GET "+Awalan+"/rekap/ekspor.xlsx", h.rekapXLSX)
 	mux.HandleFunc("GET "+Awalan+"/mandiri/baru", h.mandiriBaruForm)
 	mux.HandleFunc("POST "+Awalan+"/mandiri/baru", h.mandiriBaruSimpan)
 	mux.HandleFunc("POST "+Awalan+"/mandiri/daftar", h.mandiriDaftar)
@@ -91,6 +93,9 @@ type page struct {
 	DesaPil  []loket.DesaOpsi
 	Sensitif bool
 	Ceklis   []ItemCeklis
+	Bulan    string
+	Pilihan  []PilihanBulan
+	Rekap    *RekapBulanan
 }
 
 // Baris adalah satu spesimen pada daftar, dengan nama Puskesmas asal.

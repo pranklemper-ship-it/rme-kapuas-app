@@ -1,0 +1,56 @@
+{{define "layout"}}{{template "labkesda" .}}{{end}}
+{{define "content"}}
+<header class="ws-head loket-head">
+  <div class="loket-title">
+    <h1>{{icon "clipboard-list"}} Rekap operasional Labkesda</h1>
+    <p class="muted small">Ringkasan agregat spesimen dan penerimaan retribusi pasien mandiri · {{.Bulan}}</p>
+  </div>
+  <a class="btn btn-outline btn-sm" href="/labkesda/rekap/ekspor.xlsx?bulan={{urlquery .Bulan}}" download>{{icon "file-text"}} Unduh Excel (.xlsx)</a>
+</header>
+<p class="demo-banner" role="note">{{icon "info"}} Ringkasan agregat bulanan tanpa data pasien. Alur penyetoran retribusi ke kas daerah masih menunggu keputusan Dinkes (Daftar Keputusan #11).</p>
+
+<form class="inline-form" method="get" action="/labkesda/rekap">
+  <label class="small muted" for="bulan">Bulan</label>
+  <select class="form-select form-select-sm" id="bulan" name="bulan">{{range .Pilihan}}<option value="{{.Nilai}}" {{if eq .Nilai $.Bulan}}selected{{end}}>{{.Label}}</option>{{end}}</select>
+  <button class="btn btn-outline btn-sm" type="submit">Tampilkan</button>
+</form>
+
+<dl class="dk-ringkas">
+  <div><dt>Total spesimen</dt><dd>{{.Rekap.Total}}</dd></div>
+  <div><dt>Rujukan Puskesmas</dt><dd>{{.Rekap.JmlRujukan}}</dd></div>
+  <div><dt>Pasien mandiri</dt><dd>{{.Rekap.JmlMandiri}}</dd></div>
+  <div><dt>Selesai</dt><dd>{{index .Rekap.Status "SELESAI"}}</dd></div>
+  <div><dt>Ditolak</dt><dd>{{index .Rekap.Status "DITOLAK"}}</dd></div>
+  <div><dt>Retribusi lunas</dt><dd>{{rupiah .Rekap.RetribusiLunas}}</dd></div>
+  <div><dt>Belum dibayar</dt><dd>{{rupiah .Rekap.RetribusiBelum}}</dd></div>
+</dl>
+
+<section class="card" aria-labelledby="h-asal">
+  <h2 id="h-asal">Rekap per asal spesimen</h2>
+  {{if .Rekap.PerAsal}}
+  <div class="tabel-geser"><table class="lk-tbl compact">
+    <thead><tr><th>Asal</th><th class="r">Total</th><th class="r">Selesai</th><th class="r">Ditolak</th></tr></thead>
+    <tbody>{{range .Rekap.PerAsal}}<tr>
+      <td>{{.Nama}}</td>
+      <td class="r num">{{.Total}}</td>
+      <td class="r num">{{.Selesai}}</td>
+      <td class="r num">{{.Ditolak}}</td>
+    </tr>{{end}}</tbody>
+  </table></div>
+  {{else}}<div class="empty">{{icon "clipboard-list"}}<p>Belum ada spesimen tercatat pada bulan ini.</p></div>{{end}}
+</section>
+
+<section class="card" aria-labelledby="h-tes">
+  <h2 id="h-tes">Rekap per pemeriksaan</h2>
+  {{if .Rekap.PerPemeriksaan}}
+  <div class="tabel-geser"><table class="lk-tbl compact">
+    <thead><tr><th>Kode</th><th>Pemeriksaan</th><th class="r">Jumlah permintaan</th></tr></thead>
+    <tbody>{{range .Rekap.PerPemeriksaan}}<tr>
+      <td class="mono small">{{.Kode}}</td>
+      <td>{{.Nama}}</td>
+      <td class="r num">{{.Jumlah}}</td>
+    </tr>{{end}}</tbody>
+  </table></div>
+  {{else}}<div class="empty">{{icon "flask-conical"}}<p>Belum ada permintaan pemeriksaan pada bulan ini.</p></div>{{end}}
+</section>
+{{end}}

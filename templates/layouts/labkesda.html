@@ -19,6 +19,7 @@
   <nav class="dk-nav" aria-label="Menu Labkesda">
     <a class="btn btn-ghost btn-sm" href="/labkesda" {{if eq .Tab "beranda"}}aria-current="page"{{end}}>{{icon "flask-conical"}} Spesimen</a>
     <a class="btn btn-ghost btn-sm" href="/labkesda/mandiri" {{if eq .Tab "mandiri"}}aria-current="page"{{end}}>{{icon "user-round"}} Pasien mandiri</a>
+    <a class="btn btn-ghost btn-sm" href="/labkesda/rekap" {{if eq .Tab "rekap"}}aria-current="page"{{end}}>{{icon "clipboard-list"}} Rekap</a>
   </nav>
   <div class="topbar-spacer"></div>
   <button type="button" class="icon-btn" id="btn-tema" aria-label="Ganti tema tampilan" title="Ganti tema tampilan"><span class="tema-bulat" aria-hidden="true"></span></button>
