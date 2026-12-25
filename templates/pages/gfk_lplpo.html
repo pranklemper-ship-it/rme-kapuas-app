@@ -1,7 +1,7 @@
 {{define "layout"}}{{template "logistics" .}}{{end}}
 {{define "content"}}
 <header class="ws-head loket-head">
-  <div class="loket-title"><h1>{{icon "clipboard-list"}} LPLPO {{len .Rekap}} Puskesmas</h1><p class="muted small">Permintaan obat menurut laporan pemakaian dan lembar permintaan tiap Puskesmas</p></div>
+  <div class="loket-title"><h1>{{icon "clipboard-list"}} LPLPO {{if or .Q .FilterStatus}}{{len .Rekap}} dari {{.TotalUnitLPLPO}}{{else}}{{.TotalUnitLPLPO}}{{end}} Puskesmas</h1><p class="muted small">Permintaan obat menurut laporan pemakaian dan lembar permintaan tiap Puskesmas</p></div>
   <a class="btn btn-outline btn-sm" href="/gfk/rekap-pengajuan?bulan={{urlquery .Bulan}}">{{icon "layout-dashboard"}} Rekap pengajuan obat</a>
 </header>
 <form class="gfk-cari" method="get" action="/gfk/lplpo">

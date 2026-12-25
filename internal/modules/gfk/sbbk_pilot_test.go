@@ -106,6 +106,34 @@ func TestSBBKPrefillPeringatanStokDanDuplikat(t *testing.T) {
 	if code != http.StatusOK || !strings.Contains(body, "stok layak GFK <strong>0</strong>") {
 		t.Errorf("peringatan stok kosong (0) tidak tampil (code=%d)", code)
 	}
+
+	// 5. Parameter bulan & prefill tetap dipertahankan saat filter_tujuan riwayat SBBK dipakai (baik saat ada data maupun empty state).
+	code, bodyFilter, _ := b.get(t, "/gfk/sbbk?tujuan="+unitA+"&bulan="+bulan+"&filter_tujuan="+unitA)
+	if code != http.StatusOK {
+		t.Fatalf("GET prefill+filter_tujuan = %d", code)
+	}
+	wantReset := `href="/gfk/sbbk?tujuan=` + url.QueryEscape(unitA) + `&amp;bulan=` + url.QueryEscape(bulan) + `"`
+	for _, want := range []string{
+		"Jumlah diisi otomatis dari LPLPO bulan",
+		`<input type="hidden" name="tujuan" value="` + unitA + `">`,
+		`<input type="hidden" name="bulan" value="` + bulan + `">`,
+		wantReset,
+	} {
+		if !strings.Contains(bodyFilter, want) {
+			t.Errorf("prefill+filter_tujuan kurang %q", want)
+		}
+	}
+	unitC := b.lk.Units[2].ID
+	code, bodyEmpty, _ := b.get(t, "/gfk/sbbk?tujuan="+unitA+"&bulan="+bulan+"&filter_tujuan="+unitC)
+	if code != http.StatusOK {
+		t.Fatalf("GET prefill+filter_tujuan kosong = %d", code)
+	}
+	if !strings.Contains(bodyEmpty, "Belum ada SBBK untuk Puskesmas") {
+		t.Errorf("empty state filter_tujuan=%s tidak tampil", unitC)
+	}
+	if strings.Count(bodyEmpty, wantReset) < 2 {
+		t.Errorf("tautan Tampilkan semua (form dan empty state) harus sama-sama memuat bulan; ketemu %d", strings.Count(bodyEmpty, wantReset))
+	}
 }
 
 func TestSBBKFilterTujuanDanPesanBatasJumlah(t *testing.T) {

@@ -34,8 +34,10 @@
     }
     var tautan = document.querySelectorAll('a[data-rekap-tautan]');
     for (var j = 0; j < tautan.length; j++) {
+      var raw = tautan[j].getAttribute('href');
+      if (!raw) continue;
       try {
-        var u = new URL(tautan[j].getAttribute('href'), window.location.origin);
+        var u = new URL(raw, window.location.origin);
         if (nilai) u.searchParams.set('buka', nilai);
         else u.searchParams.delete('buka');
         tautan[j].setAttribute('href', u.pathname + u.search);
@@ -48,6 +50,17 @@
       var semuaBuka = bukaObat && bukaUnit;
       tombol.setAttribute('data-toggle-rekap', semuaBuka ? 'tutup' : 'buka');
       tombol.textContent = semuaBuka ? 'Sembunyikan semua rincian' : 'Tampilkan semua rincian';
+      var rawTombol = tombol.getAttribute('href');
+      if (rawTombol) {
+        try {
+          var ut = new URL(rawTombol, window.location.origin);
+          if (semuaBuka) ut.searchParams.delete('buka');
+          else ut.searchParams.set('buka', 'semua');
+          tombol.setAttribute('href', ut.pathname + ut.search);
+        } catch (err) {
+          // Biarkan href awal bila browser gagal mengurai URL.
+        }
+      }
     }
   }
   document.addEventListener('click', function (e) {

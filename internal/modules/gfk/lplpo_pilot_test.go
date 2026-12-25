@@ -57,20 +57,24 @@ func TestLPLPOFilterDanPencarian(t *testing.T) {
 		t.Fatalf("GET /gfk/lplpo = %d", code)
 	}
 	for _, want := range []string{
+		"LPLPO " + strconv.Itoa(total) + " Puskesmas",
 		"Semua (" + strconv.Itoa(total) + ")",
 		"Diajukan (1)",
 		"Disetujui (1)",
 		"Belum (" + strconv.Itoa(total-2) + ")",
 	} {
 		if !strings.Contains(body, want) {
-			t.Errorf("chip filter kurang %q", want)
+			t.Errorf("tampilan LPLPO kurang %q", want)
 		}
 	}
 
-	// Filter status=diajukan hanya menampilkan unitA.
+	// Filter status=diajukan hanya menampilkan unitA dan judul memuat "1 dari <total> Puskesmas".
 	code, body, _ = b.get(t, "/gfk/lplpo?bulan="+bulan+"&status=diajukan")
 	if code != http.StatusOK || !strings.Contains(body, unitA.Nama) || strings.Contains(body, `href="/gfk/lplpo/`+unitB.ID) || strings.Contains(body, `href="/gfk/lplpo/`+unitC.ID) {
 		t.Errorf("filter status=diajukan salah (code=%d)", code)
+	}
+	if wantH1 := "LPLPO 1 dari " + strconv.Itoa(total) + " Puskesmas"; !strings.Contains(body, wantH1) {
+		t.Errorf("judul h1 filter status=diajukan kurang %q", wantH1)
 	}
 
 	// Filter status=disetujui hanya menampilkan unitB.

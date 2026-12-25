@@ -36,8 +36,9 @@
     <label class="sr" for="s-filter-tujuan">Saring riwayat SBBK berdasarkan Puskesmas</label>
     <select class="form-select" id="s-filter-tujuan" name="filter_tujuan"><option value="">Semua Puskesmas</option>{{range .Units}}<option value="{{.ID}}" {{if eq .ID $.FilterTujuan}}selected{{end}}>{{.Nama}}</option>{{end}}</select>
     {{if .Tujuan}}<input type="hidden" name="tujuan" value="{{.Tujuan}}">{{end}}
+    {{if .PrefillBulan}}<input type="hidden" name="bulan" value="{{.PrefillBulan}}">{{end}}
     <button class="btn btn-outline btn-sm" type="submit">Saring</button>
-    {{if .FilterTujuan}}<a class="btn btn-ghost btn-sm" href="/gfk/sbbk{{if .Tujuan}}?tujuan={{urlquery .Tujuan}}{{end}}">Tampilkan semua</a>{{end}}
+    {{if .FilterTujuan}}<a class="btn btn-ghost btn-sm" href="/gfk/sbbk{{if .Tujuan}}?tujuan={{urlquery .Tujuan}}{{if .PrefillBulan}}&amp;bulan={{urlquery .PrefillBulan}}{{end}}{{end}}">Tampilkan semua</a>{{end}}
   </form>
   {{if .Daftar}}
   <div class="tabel-geser"><table class="lk-tbl compact">
@@ -45,7 +46,7 @@
     <tbody>{{range .Daftar}}<tr><td class="mono small"><a href="/gfk/sbbk/cetak?nomor={{urlquery .Nomor}}">{{.Nomor}}</a>{{if index $.Dikoreksi .Nomor}} <span class="chip st-wait">Dikoreksi</span>{{end}}</td><td class="small">{{tgl .Waktu}} {{jam .Waktu}}</td><td class="small">{{with index $.NamaUnit .Tujuan}}{{.}}{{else}}{{.Tujuan}}{{end}}</td><td class="r num">{{len .Item}}</td><td class="r num">{{.Total}}</td><td class="small">{{.Oleh}}</td></tr>{{end}}</tbody>
   </table></div>
   {{else if .FilterTujuan}}
-  <div class="empty">{{icon "truck"}}<p>Belum ada SBBK untuk Puskesmas {{with index .NamaUnit .FilterTujuan}}{{.}}{{else}}{{.FilterTujuan}}{{end}}.</p><a class="btn btn-outline btn-sm" href="/gfk/sbbk{{if .Tujuan}}?tujuan={{urlquery .Tujuan}}{{end}}">Tampilkan semua</a></div>
+  <div class="empty">{{icon "truck"}}<p>Belum ada SBBK untuk Puskesmas {{with index .NamaUnit .FilterTujuan}}{{.}}{{else}}{{.FilterTujuan}}{{end}}.</p><a class="btn btn-outline btn-sm" href="/gfk/sbbk{{if .Tujuan}}?tujuan={{urlquery .Tujuan}}{{if .PrefillBulan}}&amp;bulan={{urlquery .PrefillBulan}}{{end}}{{end}}">Tampilkan semua</a></div>
   {{else}}<p class="muted small">Belum ada SBBK.</p>{{end}}
 </section>
 {{end}}
