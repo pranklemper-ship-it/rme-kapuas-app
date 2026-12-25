@@ -84,13 +84,15 @@ type page struct {
 	Rujukan []Baris
 
 	// Pendaftaran pasien mandiri.
-	Tarif    []TarifLab
-	Q        string
-	Hasil    []loket.Pasien
-	F, Err   map[string]string
-	DesaPil  []loket.DesaOpsi
-	Sensitif bool
-	Ceklis   []ItemCeklis
+	Tarif         []TarifLab
+	Q             string
+	Hasil         []loket.Pasien
+	F, Err        map[string]string
+	DesaPil       []loket.DesaOpsi
+	Sensitif      bool
+	Ceklis        []ItemCeklis
+	Asal          string
+	TotalSpesimen int
 }
 
 // Baris adalah satu spesimen pada daftar, dengan nama Puskesmas asal.
@@ -199,13 +201,54 @@ func (h *Handler) beranda(w http.ResponseWriter, r *http.Request) {
 	}
 	p := h.base(r, "Labkesda", "beranda")
 	h.lk.Catat(h.oleh(r), "VIEW daftar spesimen Labkesda", "labkesda")
-	p.Status = r.URL.Query().Get("status")
+	switch st := strings.TrimSpace(r.URL.Query().Get("status")); st {
+	case StatusDikirim, StatusDiterima, StatusDiperiksa, StatusSelesai, StatusDitolak:
+		p.Status = st
+	}
+	asal := strings.TrimSpace(r.URL.Query().Get("asal"))
+	switch asal {
+	case "rujukan", "mandiri":
+		p.Asal = asal
+	default:
+		for _, u := range h.lk.Units {
+			if u.ID == asal {
+				p.Asal = u.ID
+				break
+			}
+		}
+	}
+	p.Q = strings.TrimSpace(r.URL.Query().Get("q"))
+	qLow := strings.ToLower(p.Q)
 	p.Hitung = map[string]int{}
 	for _, x := range h.s.Daftar("") {
+		p.TotalSpesimen++
 		p.Hitung[x.Status]++
-		if p.Status == "" || p.Status == x.Status {
-			p.Daftar = append(p.Daftar, Baris{S: x, AsalNm: h.asal(x)})
+		if p.Status != "" && p.Status != x.Status {
+			continue
 		}
+		switch p.Asal {
+		case "rujukan":
+			if x.Mandiri {
+				continue
+			}
+		case "mandiri":
+			if !x.Mandiri {
+				continue
+			}
+		case "":
+		default:
+			if x.Mandiri || x.UnitAsal != p.Asal {
+				continue
+			}
+		}
+		asalNm := h.asal(x)
+		if qLow != "" &&
+			!strings.Contains(strings.ToLower(x.Kode), qLow) &&
+			!strings.Contains(strings.ToLower(x.NamaSamar), qLow) &&
+			!strings.Contains(strings.ToLower(asalNm), qLow) {
+			continue
+		}
+		p.Daftar = append(p.Daftar, Baris{S: x, AsalNm: asalNm})
 	}
 	if k := r.URL.Query().Get("galat"); k != "" {
 		p.Pesan = "Kode spesimen tidak ditemukan. Periksa barcode lalu ulangi."

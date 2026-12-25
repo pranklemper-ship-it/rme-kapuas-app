@@ -63,6 +63,22 @@ func (q *Queries) SimpanSpesimen(ctx context.Context, arg SimpanSpesimenParams) 
 	return err
 }
 
+const spesimenByKode = `-- name: SpesimenByKode :one
+SELECT kode, isi FROM spesimen WHERE kode = $1
+`
+
+type SpesimenByKodeRow struct {
+	Kode string
+	Isi  []byte
+}
+
+func (q *Queries) SpesimenByKode(ctx context.Context, kode string) (SpesimenByKodeRow, error) {
+	row := q.db.QueryRow(ctx, spesimenByKode, kode)
+	var i SpesimenByKodeRow
+	err := row.Scan(&i.Kode, &i.Isi)
+	return i, err
+}
+
 const spesimenSejak = `-- name: SpesimenSejak :many
 SELECT kode, isi FROM spesimen WHERE dibuat_at >= $1 ORDER BY dibuat_at, kode
 `

@@ -9,11 +9,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"sort"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	kueri "github.com/gazali-arch/rme-kapuas-app/internal/db"
@@ -249,12 +251,36 @@ func (s *Store) Daftar(asal string) []Spesimen {
 	return out
 }
 
-// Ambil mengembalikan satu spesimen menurut kodenya.
+type pembacaKode interface {
+	AmbilByKode(ctx context.Context, kode string) (Spesimen, bool, error)
+}
+
+// Ambil mengembalikan satu spesimen menurut kodenya. Bila tidak ada di cache memori (misalnya lebih dari 90 hari
+// setelah restart server) dan penyimpan mendukung pembacaKode, fallback membaca langsung dari database.
 func (s *Store) Ambil(kode string) (Spesimen, bool) {
+	kode = strings.ToUpper(strings.TrimSpace(kode))
+	if kode == "" {
+		return Spesimen{}, false
+	}
 	s.mu.Lock()
-	defer s.mu.Unlock()
-	x, ok := s.data[strings.ToUpper(strings.TrimSpace(kode))]
+	if x, ok := s.data[kode]; ok {
+		s.mu.Unlock()
+		return x.salin(), true
+	}
+	p := s.simpan
+	s.mu.Unlock()
+	fb, ok := p.(pembacaKode)
 	if !ok {
+		return Spesimen{}, false
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	x, ada, err := fb.AmbilByKode(ctx, kode)
+	if err != nil {
+		log.Printf("labkesda: fallback AmbilByKode %q: %v", kode, err) // #nosec G706 -- nilai dikutip (%q)
+		return Spesimen{}, false
+	}
+	if !ada {
 		return Spesimen{}, false
 	}
 	return x.salin(), true
@@ -478,4 +504,20 @@ func (pg *Postgres) Muat(ctx context.Context, sejak time.Time) ([]Spesimen, erro
 		out = append(out, x)
 	}
 	return out, nil
+}
+
+// AmbilByKode membaca satu spesimen langsung dari PostgreSQL menurut kodenya (tanpa batas 90 hari).
+func (pg *Postgres) AmbilByKode(ctx context.Context, kode string) (Spesimen, bool, error) {
+	r, err := kueri.New(pg.Pool).SpesimenByKode(ctx, kode)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Spesimen{}, false, nil
+	}
+	if err != nil {
+		return Spesimen{}, false, fmt.Errorf("ambil spesimen %s: %w", kode, err)
+	}
+	var x Spesimen
+	if err := json.Unmarshal(r.Isi, &x); err != nil {
+		return Spesimen{}, false, fmt.Errorf("baca spesimen %s: %w", r.Kode, err)
+	}
+	return x, true, nil
 }

@@ -22,13 +22,28 @@
   <div><dt>Ditolak</dt><dd>{{index .Hitung "DITOLAK"}}</dd></div>
 </dl>
 <section class="card" aria-labelledby="h-daftar">
-  <h2 id="h-daftar">Daftar spesimen</h2>
+  <h2 id="h-daftar">Daftar spesimen{{if or .Status .Asal .Q}} <span class="muted small">· menampilkan {{len .Daftar}} dari {{.TotalSpesimen}} spesimen</span>{{end}}</h2>
+  <form class="inline-form" method="get" action="/labkesda">
+    {{if .Status}}<input type="hidden" name="status" value="{{.Status}}">{{end}}
+    <label class="sr" for="f-asal">Saring asal spesimen</label>
+    <select class="form-select form-select-sm" id="f-asal" name="asal">
+      <option value="">Semua asal</option>
+      <option value="rujukan" {{if eq .Asal "rujukan"}}selected{{end}}>Semua rujukan Puskesmas</option>
+      <option value="mandiri" {{if eq .Asal "mandiri"}}selected{{end}}>Pasien mandiri</option>
+      {{range .Units}}<option value="{{.ID}}" {{if eq .ID $.Asal}}selected{{end}}>{{.Nama}}</option>{{end}}
+    </select>
+    <label class="sr" for="f-q">Cari kode, nama tersamar, atau asal</label>
+    <input class="form-input" id="f-q" name="q" value="{{.Q}}" placeholder="Cari kode, nama tersamar, atau asal" maxlength="80" autocomplete="off">
+    <button class="btn btn-outline btn-sm" type="submit">Saring</button>
+    {{if or .Status .Asal .Q}}<a class="btn btn-ghost btn-sm" href="/labkesda">Reset filter</a>{{end}}
+  </form>
   <nav class="row-actions" aria-label="Saring status">
-    <a class="btn btn-ghost btn-sm" href="/labkesda" {{if eq .Status ""}}aria-current="page"{{end}}>Semua</a>
-    <a class="btn btn-ghost btn-sm" href="/labkesda?status=DIKIRIM" {{if eq .Status "DIKIRIM"}}aria-current="page"{{end}}>Dikirim</a>
-    <a class="btn btn-ghost btn-sm" href="/labkesda?status=DITERIMA" {{if eq .Status "DITERIMA"}}aria-current="page"{{end}}>Diterima</a>
-    <a class="btn btn-ghost btn-sm" href="/labkesda?status=DIPERIKSA" {{if eq .Status "DIPERIKSA"}}aria-current="page"{{end}}>Menunggu validasi</a>
-    <a class="btn btn-ghost btn-sm" href="/labkesda?status=SELESAI" {{if eq .Status "SELESAI"}}aria-current="page"{{end}}>Selesai</a>
+    <a class="btn btn-sm {{if eq .Status ""}}btn-primary{{else}}btn-ghost{{end}}" href="/labkesda{{if or .Asal .Q}}?{{if .Asal}}asal={{urlquery .Asal}}{{if .Q}}&amp;{{end}}{{end}}{{if .Q}}q={{urlquery .Q}}{{end}}{{end}}" {{if eq .Status ""}}aria-current="page"{{end}}>Semua ({{.TotalSpesimen}})</a>
+    <a class="btn btn-sm {{if eq .Status "DIKIRIM"}}btn-primary{{else}}btn-ghost{{end}}" href="/labkesda?status=DIKIRIM{{if .Asal}}&amp;asal={{urlquery .Asal}}{{end}}{{if .Q}}&amp;q={{urlquery .Q}}{{end}}" {{if eq .Status "DIKIRIM"}}aria-current="page"{{end}}>Dikirim ({{index .Hitung "DIKIRIM"}})</a>
+    <a class="btn btn-sm {{if eq .Status "DITERIMA"}}btn-primary{{else}}btn-ghost{{end}}" href="/labkesda?status=DITERIMA{{if .Asal}}&amp;asal={{urlquery .Asal}}{{end}}{{if .Q}}&amp;q={{urlquery .Q}}{{end}}" {{if eq .Status "DITERIMA"}}aria-current="page"{{end}}>Diterima ({{index .Hitung "DITERIMA"}})</a>
+    <a class="btn btn-sm {{if eq .Status "DIPERIKSA"}}btn-primary{{else}}btn-ghost{{end}}" href="/labkesda?status=DIPERIKSA{{if .Asal}}&amp;asal={{urlquery .Asal}}{{end}}{{if .Q}}&amp;q={{urlquery .Q}}{{end}}" {{if eq .Status "DIPERIKSA"}}aria-current="page"{{end}}>Menunggu validasi ({{index .Hitung "DIPERIKSA"}})</a>
+    <a class="btn btn-sm {{if eq .Status "SELESAI"}}btn-primary{{else}}btn-ghost{{end}}" href="/labkesda?status=SELESAI{{if .Asal}}&amp;asal={{urlquery .Asal}}{{end}}{{if .Q}}&amp;q={{urlquery .Q}}{{end}}" {{if eq .Status "SELESAI"}}aria-current="page"{{end}}>Selesai ({{index .Hitung "SELESAI"}})</a>
+    <a class="btn btn-sm {{if eq .Status "DITOLAK"}}btn-primary{{else}}btn-ghost{{end}}" href="/labkesda?status=DITOLAK{{if .Asal}}&amp;asal={{urlquery .Asal}}{{end}}{{if .Q}}&amp;q={{urlquery .Q}}{{end}}" {{if eq .Status "DITOLAK"}}aria-current="page"{{end}}>Ditolak ({{index .Hitung "DITOLAK"}})</a>
   </nav>
   {{if .Daftar}}
   <div class="tabel-geser"><table class="lk-tbl compact">
@@ -42,6 +57,6 @@
       <td class="small">{{tgl .S.Dibuat}} {{jam .S.Dibuat}}</td>
     </tr>{{end}}</tbody>
   </table></div>
-  {{else}}<div class="empty">{{icon "flask-conical"}}<p>Belum ada spesimen pada saring ini.</p></div>{{end}}
+  {{else}}<div class="empty">{{icon "flask-conical"}}<p>Belum ada spesimen pada saring ini.</p>{{if or .Status .Asal .Q}}<a class="btn btn-outline btn-sm" href="/labkesda">Reset filter</a>{{end}}</div>{{end}}
 </section>
 {{end}}

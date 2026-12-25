@@ -104,4 +104,11 @@ func TestPostgresSpesimen(t *testing.T) {
 	if _, err := pool.Exec(ctx, "DELETE FROM spesimen"); err == nil {
 		t.Error("spesimen tidak boleh dihapus")
 	}
+	got, ok, err := pg.AmbilByKode(ctx, x.Kode)
+	if err != nil || !ok || got.Kode != x.Kode || got.Status != labkesda.StatusSelesai {
+		t.Errorf("AmbilByKode(%s) = %+v ok=%v err=%v", x.Kode, got, ok, err)
+	}
+	if _, ok, err := pg.AmbilByKode(ctx, "LAB-1999-0001"); err != nil || ok {
+		t.Errorf("AmbilByKode(tidak ada) = ok=%v err=%v, want false nil", ok, err)
+	}
 }
