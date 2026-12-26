@@ -157,3 +157,55 @@ func TestJejakTanpaIsiDanIsolasiLabkesda(t *testing.T) {
 		}
 	}
 }
+
+// TestAuditDeniedPakaiPolaRuteTanpaIsi memastikan penolakan akses non-Labkesda mencatat pola rute
+// (bukan nilai parameter URL mentah) agar NIK/teks sensitif pada path tidak bocor ke audit_logs (PR #308).
+func TestAuditDeniedPakaiPolaRuteTanpaIsi(t *testing.T) {
+	b := siapkan(t)
+	sesiB := sesi(PeranLab, "pkm-selat")
+
+	kasus := []struct {
+		method string
+		path   string
+		wajib  string
+	}{
+		{http.MethodGet, "/labkesda/spesimen/RAHASIA-NIK-9999000000000008-B20", "DENIED GET /labkesda/spesimen/{kode}"},
+		{http.MethodGet, "/labkesda/spesimen/RAHASIA-HIV-REAKTIF/cetak", "DENIED GET /labkesda/spesimen/{kode}/cetak"},
+		{http.MethodPost, "/labkesda/spesimen/RAHASIA-TOLAK/tolak", "DENIED POST /labkesda/spesimen/{kode}/tolak"},
+	}
+	for _, tc := range kasus {
+		req := httptest.NewRequest(tc.method, tc.path, nil)
+		req = req.WithContext(auth.WithSession(req.Context(), *sesiB))
+		w := httptest.NewRecorder()
+		b.mux.ServeHTTP(w, req)
+		if w.Code != http.StatusForbidden {
+			t.Errorf("%s %s = %d, want 403", tc.method, tc.path, w.Code)
+		}
+	}
+
+	var entri []audit.Entri
+	for _, fid := range []string{"", UnitLabkesda, "pkm-selat"} {
+		entri = append(entri, b.lk.Jejak(fid, 200)...)
+	}
+	wajib := map[string]bool{}
+	for _, tc := range kasus {
+		wajib[tc.wajib] = false
+	}
+	terlarang := []string{"RAHASIA-NIK", "9999000000000008", "RAHASIA-HIV-REAKTIF", "RAHASIA-TOLAK", "B20"}
+	for _, e := range entri {
+		baris := e.Aksi + " | " + e.Target
+		for _, larang := range terlarang {
+			if strings.Contains(baris, larang) {
+				t.Errorf("audit DENIED membocorkan %q: %s", larang, baris)
+			}
+		}
+		if _, ada := wajib[e.Aksi]; ada {
+			wajib[e.Aksi] = true
+		}
+	}
+	for aksi, ketemu := range wajib {
+		if !ketemu {
+			t.Errorf("jejak audit tidak memuat aksi wajib %q", aksi)
+		}
+	}
+}

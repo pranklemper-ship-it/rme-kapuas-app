@@ -154,7 +154,13 @@ func (h *Handler) olehNama(r *http.Request) string {
 // tidak cukup: analis Puskesmas ditolak di ruang kerja ini.
 func (h *Handler) labkesda(w http.ResponseWriter, r *http.Request) bool {
 	if sess, ok := auth.FromContext(r.Context()); ok && sess.Aktif.FacilityID != UnitLabkesda {
-		h.lk.Catat(h.oleh(r), "DENIED "+r.Method+" "+r.URL.Path, "bukan petugas Labkesda")
+		pola := r.Pattern
+		if pola == "" {
+			pola = r.Method + " " + Awalan
+		} else if !strings.Contains(pola, " ") {
+			pola = r.Method + " " + pola
+		}
+		h.lk.Catat(h.oleh(r), "DENIED "+pola, "bukan petugas Labkesda")
 		http.Error(w, "Ruang kerja ini hanya untuk petugas Labkesda Kabupaten.", http.StatusForbidden)
 		return false
 	}
