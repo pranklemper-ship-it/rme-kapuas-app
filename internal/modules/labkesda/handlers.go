@@ -280,7 +280,7 @@ func (h *Handler) beranda(w http.ResponseWriter, r *http.Request) {
 			!strings.Contains(strings.ToLower(asalNm), qLow) {
 			continue
 		}
-		p.Daftar = append(p.Daftar, Baris{S: x, AsalNm: asalNm})
+		p.Daftar = append(p.Daftar, Baris{S: x, AsalNm: asalNm, AlasanTolak: alasanDitolakTerakhir(x)})
 	}
 	if k := r.URL.Query().Get("galat"); k != "" {
 		p.Pesan = "Kode spesimen tidak ditemukan. Periksa barcode lalu ulangi."

@@ -2,12 +2,14 @@
 {{define "content"}}
 <div class="row-actions no-print">
   <a class="btn btn-ghost btn-sm" href="/labkesda/spesimen/{{urlquery .S.Kode}}">{{icon "arrow-left"}} Kembali</a>
+  <a class="btn btn-outline btn-sm" href="/labkesda/spesimen/{{urlquery .S.Kode}}/pdf">{{icon "file-text"}} Unduh PDF ber-QR</a>
   <button class="btn btn-primary btn-sm" type="button" data-print>{{icon "printer"}} Cetak hasil</button>
 </div>
 <article class="card sbbk" aria-labelledby="h-cetak-hasil">
   <h1 id="h-cetak-hasil">Laporan Hasil Pemeriksaan Laboratorium</h1>
   <p class="muted small">Labkesda Kabupaten Kapuas · Kode spesimen <strong class="mono">{{.S.Kode}}</strong> · Dicetak {{tgl .Now}} {{jam .Now}}</p>
   {{if .Sensitif}}<p class="form-note warn" role="note">{{icon "info"}} <strong>Hasil sensitif (Pasal 33 UU PDP):</strong> serahkan langsung dengan konseling oleh petugas/dokter berwenang. Dilarang mengirim lewat WhatsApp atau menampilkan di portal publik.</p>{{end}}
+  {{if .AdaKritis}}<p class="form-note warn" role="note">{{icon "info"}} <strong>Terdapat nilai kritis:</strong> konfirmasi dan segera laporkan kepada dokter pengirim.</p>{{end}}
   <dl class="sbbk-meta">
     <div><dt>Asal spesimen</dt><dd>{{.AsalNm}}</dd></div>
     <div><dt>Identitas pasien</dt><dd>{{.S.NamaSamar}}{{if .S.Mandiri}} · RM <span class="mono">{{.S.NoRM}}</span>{{end}}</dd></div>
@@ -17,14 +19,14 @@
     <div><dt>Tanggal diterima / dibuat</dt><dd>{{tgl .S.Dibuat}} {{jam .S.Dibuat}}</dd></div>
   </dl>
   <table class="lk-tbl compact">
-    <thead><tr><th>No</th><th>Parameter</th><th>LOINC</th><th>Hasil</th><th>Satuan</th>{{if .S.Mandiri}}<th>Nilai rujukan</th>{{end}}</tr></thead>
-    <tbody>{{range $i, $t := .Tes}}<tr>
+    <thead><tr><th>No</th><th>Parameter</th><th>LOINC</th><th>Hasil</th><th>Satuan</th><th>Nilai rujukan</th></tr></thead>
+    <tbody>{{range $i, $b := .RincianHasil}}<tr>
       <td>{{add $i 1}}</td>
-      <td>{{$t.Nama}}</td>
-      <td class="mono small">{{with $t.LOINC}}{{.}}{{else}}-{{end}}</td>
-      <td class="mono"><strong>{{with index $.S.Hasil $t.Kode}}{{.}}{{else}}-{{end}}</strong></td>
-      <td class="small">{{with $t.Satuan}}{{.}}{{else}}-{{end}}</td>
-      {{if $.S.Mandiri}}<td class="mono small">{{with index $.S.Rujukan $t.Kode}}{{.}}{{else}}-{{end}}</td>{{end}}
+      <td>{{$b.Nama}}</td>
+      <td class="mono small">{{with $b.LOINC}}{{.}}{{else}}-{{end}}</td>
+      <td class="mono"><strong>{{with $b.Hasil}}{{.}}{{else}}-{{end}}</strong>{{with $b.Tanda}} <span class="small muted">({{.}})</span>{{end}}</td>
+      <td class="small">{{with $b.Satuan}}{{.}}{{else}}-{{end}}</td>
+      <td class="mono small">{{with $b.Rujukan}}{{.}}{{else}}-{{end}}</td>
     </tr>{{end}}</tbody>
   </table>
   {{with .S.Catatan}}<p class="small"><strong>Catatan laboratorium:</strong> {{.}}</p>{{end}}
@@ -32,6 +34,6 @@
     <div><p>Divalidasi PJ Laboratorium</p><p class="sbbk-garis">{{if .AdaValidator}}{{.ValidatorNama}} ({{tgl .ValidatorWaktu}} {{jam .ValidatorWaktu}}){{else}}&nbsp;{{end}}</p></div>
     <div><p>Penerima laporan</p><p class="sbbk-garis">&nbsp;</p></div>
   </div>
-  <p class="muted small">Lembar cetak operasional sementara. PDF resmi ber-QR kode verifikasi menyusul lewat modul cetak terpusat.</p>
+  <p class="muted small">Lembar cetak operasional (browser). Untuk dokumen resmi ber-QR verifikasi, gunakan tombol Unduh PDF ber-QR.</p>
 </article>
 {{end}}

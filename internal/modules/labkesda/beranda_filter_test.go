@@ -72,10 +72,19 @@ func TestBerandaFilterAsalStatusDanPencarian(t *testing.T) {
 
 	tautan := func(k string) string { return `href="/labkesda/spesimen/` + k + `"` }
 
-	// 1. Tanpa filter menampilkan ketiga spesimen (total=3).
+	// 1. Tanpa filter menampilkan ketiga spesimen (total=3), subjudul diperbarui, dan tombol bantuan ?.
 	code, body := b.get("/labkesda", lab)
 	if code != http.StatusOK || !strings.Contains(body, "Semua (3)") || !strings.Contains(body, "Ditolak (1)") {
 		t.Fatalf("beranda awal salah (code=%d)", code)
+	}
+	for _, want := range []string{"Rujukan spesimen Puskesmas &amp; pasien mandiri", "Panduan alur kerja Labkesda", "Bantuan ruang kerja Labkesda"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("beranda awal kurang %q", want)
+		}
+	}
+	lowBeranda := strings.ToLower(body)
+	if strings.Contains(lowBeranda, "onclick=") || strings.Contains(lowBeranda, "style=") || strings.Contains(lowBeranda, "<style") || adaScriptInline(body) {
+		t.Error("beranda tidak boleh memuat script/style/handler inline (CSP)")
 	}
 	for _, k := range []string{b.kode, spTolak.Kode, spMandiri.Kode} {
 		if !strings.Contains(body, tautan(k)) {
@@ -83,10 +92,13 @@ func TestBerandaFilterAsalStatusDanPencarian(t *testing.T) {
 		}
 	}
 
-	// 2. Filter status=DITOLAK hanya memuat spTolak.
+	// 2. Filter status=DITOLAK hanya memuat spTolak beserta alasan penolakan.
 	code, body = b.get("/labkesda?status=DITOLAK", lab)
 	if code != http.StatusOK || !strings.Contains(body, tautan(spTolak.Kode)) || strings.Contains(body, tautan(b.kode)) || strings.Contains(body, tautan(spMandiri.Kode)) {
 		t.Errorf("filter status=DITOLAK salah (code=%d)", code)
+	}
+	if !strings.Contains(body, "Alasan: Hemolisis berat") {
+		t.Error("tab DITOLAK harus menampilkan alasan penolakan")
 	}
 	if !strings.Contains(body, "menampilkan 1 dari 3 spesimen") {
 		t.Error("keterangan jumlah tersaring tidak tampil")

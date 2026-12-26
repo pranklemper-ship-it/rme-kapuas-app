@@ -6,8 +6,14 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/gazali-arch/rme-kapuas-app/internal/modules/rajal"
 	"github.com/gazali-arch/rme-kapuas-app/internal/platform/audit"
 )
+
+type barisCetak struct {
+	Kode, Nama, LOINC, Hasil, Satuan, Rujukan, Tanda string
+	Kritis                                           bool
+}
 
 type cetakPage struct {
 	page
@@ -15,7 +21,26 @@ type cetakPage struct {
 	ValidatorWaktu time.Time
 	AdaValidator   bool
 	RincianTarif   []TarifLab
+	RincianHasil   []barisCetak
+	AdaKritis      bool
 	Ditolak        bool
+}
+
+var teksTandaCetakMap = map[string]string{
+	"":   "",
+	"N":  "",
+	"L":  "Rendah",
+	"H":  "Tinggi",
+	"LL": "Kritis rendah",
+	"HH": "Kritis tinggi",
+	"A":  "Abnormal",
+}
+
+func teksTandaCetak(t string) string {
+	if s, ok := teksTandaCetakMap[t]; ok {
+		return s
+	}
+	return t
 }
 
 func (h *Handler) renderCetak(w http.ResponseWriter, nama string, p cetakPage) {
@@ -47,6 +72,8 @@ func (h *Handler) isiDetailCetak(p *cetakPage, sp Spesimen) {
 	tarif := h.s.DaftarTarif()
 	p.Tes = nil
 	p.RincianTarif = nil
+	p.RincianHasil = nil
+	p.AdaKritis = false
 	p.Sensitif = false
 	for _, k := range sp.Tes {
 		if sp.Mandiri {
@@ -54,6 +81,12 @@ func (h *Handler) isiDetailCetak(p *cetakPage, sp Spesimen) {
 				if t.Kode == k {
 					p.Tes = append(p.Tes, pilihanTes{Kode: t.Kode, Nama: t.Uraian})
 					p.RincianTarif = append(p.RincianTarif, t)
+					p.RincianHasil = append(p.RincianHasil, barisCetak{
+						Kode:    t.Kode,
+						Nama:    t.Uraian,
+						Hasil:   sp.Hasil[k],
+						Rujukan: sp.Rujukan[k],
+					})
 					p.Sensitif = p.Sensitif || t.Sensitif
 				}
 			}
@@ -61,6 +94,20 @@ func (h *Handler) isiDetailCetak(p *cetakPage, sp Spesimen) {
 		}
 		if d, ok := h.s.rj.Cat.LabByKode(k); ok {
 			p.Tes = append(p.Tes, pilihanTes{Kode: d.Kode, Nama: d.Nama, LOINC: d.LOINC, Satuan: d.Satuan})
+			b := barisCetak{
+				Kode:    d.Kode,
+				Nama:    d.Nama,
+				LOINC:   d.LOINC,
+				Hasil:   sp.Hasil[k],
+				Satuan:  d.Satuan,
+				Rujukan: d.TeksRujukan(sp.JK),
+			}
+			if tanda, sah := d.TandaiHasil(sp.Hasil[k], sp.JK); sah {
+				b.Tanda = teksTandaCetak(tanda)
+				b.Kritis = rajal.Kritis(tanda)
+				p.AdaKritis = p.AdaKritis || b.Kritis
+			}
+			p.RincianHasil = append(p.RincianHasil, b)
 			p.Sensitif = p.Sensitif || d.Sensitif
 		}
 	}

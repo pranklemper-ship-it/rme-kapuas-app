@@ -1,7 +1,7 @@
 {{define "layout"}}{{template "labkesda" .}}{{end}}
 {{define "content"}}
 <header class="ws-head loket-head">
-  <div class="loket-title"><h1>{{icon "flask-conical"}} Labkesda Kabupaten</h1><p class="muted small">Rujukan spesimen dari laboratorium Puskesmas · {{tgl .Now}} · {{jam .Now}}</p></div>
+  <div class="loket-title"><h1>{{icon "flask-conical"}} Labkesda Kabupaten</h1><p class="muted small">Rujukan spesimen Puskesmas &amp; pasien mandiri · {{tgl .Now}} · {{jam .Now}}</p></div>
 </header>
 <p class="demo-banner" role="note">{{icon "info"}} Spesimen hanya memuat nama tersamar, jenis kelamin, dan umur. Identitas lengkap tetap di RME Puskesmas pengirim.</p>
 {{if .Pesan}}<p class="form-note warn" role="alert">{{.Pesan}}</p>{{end}}
@@ -53,7 +53,7 @@
       <td class="small">{{.AsalNm}}</td>
       <td class="small">{{.S.NamaSamar}} · {{.S.JK}} · {{.S.Umur}}</td>
       <td class="r num">{{len .S.Tes}}</td>
-      <td>{{template "status_spesimen" .S.Status}}</td>
+      <td>{{template "status_spesimen" .S.Status}}{{with .AlasanTolak}}<p class="small muted">Alasan: {{.}}</p>{{end}}</td>
       <td class="small">{{tgl .S.Dibuat}} {{jam .S.Dibuat}}</td>
     </tr>{{end}}</tbody>
   </table></div>

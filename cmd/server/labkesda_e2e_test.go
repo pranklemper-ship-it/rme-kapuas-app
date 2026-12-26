@@ -251,7 +251,7 @@ func TestLabkesdaE2ERujukanMandiriAuditDanRBAC(t *testing.T) {
 	linkRjk := `href="/labkesda/spesimen/` + kodeRjk + `"`
 	linkM := `href="/labkesda/spesimen/` + mmk + `"`
 	linkTolak := `href="/labkesda/spesimen/` + kodeTolak + `"`
-	if code, b, _ := lk.get(t, "/labkesda?status=DITOLAK", nil); code != http.StatusOK || !strings.Contains(b, linkTolak) || !strings.Contains(b, "Reset filter") || strings.Contains(b, linkRjk) || strings.Contains(b, linkM) {
+	if code, b, _ := lk.get(t, "/labkesda?status=DITOLAK", nil); code != http.StatusOK || !strings.Contains(b, linkTolak) || !strings.Contains(b, "Reset filter") || !strings.Contains(b, "Panduan alur kerja Labkesda") || !strings.Contains(b, "Alasan: "+unikAlasan) || strings.Contains(b, linkRjk) || strings.Contains(b, linkM) {
 		t.Errorf("filter status=DITOLAK tidak sesuai (code=%d)", code)
 	}
 	if code, b, _ := lk.get(t, "/labkesda?asal=mandiri", nil); code != http.StatusOK || !strings.Contains(b, linkM) || !strings.Contains(b, linkTolak) || strings.Contains(b, linkRjk) {
@@ -272,10 +272,13 @@ func TestLabkesdaE2ERujukanMandiriAuditDanRBAC(t *testing.T) {
 		t.Errorf("GET cetak rujukan = %d, want 200", code)
 	} else {
 		assertBersihCSP(t, "cetak rujukan", b)
-		for _, want := range []string{kodeRjk, unikGDSBaku, "Pasal 33"} {
+		for _, want := range []string{kodeRjk, unikGDSBaku, "Pasal 33", "Nilai rujukan", baseRjk + "/pdf", "Unduh PDF ber-QR"} {
 			if !strings.Contains(b, want) {
 				t.Errorf("cetak rujukan kurang %q", want)
 			}
+		}
+		if strings.Contains(b, "menyusul") {
+			t.Error("cetak rujukan masih memuat teks usang 'menyusul'")
 		}
 	}
 	if code, b, _ := lk.get(t, baseM+"/cetak", nil); code != http.StatusOK {

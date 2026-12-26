@@ -112,6 +112,49 @@ func TestCetakOperasionalLabkesda(t *testing.T) {
 	if code != http.StatusOK || !strings.Contains(bodySens, "Pasal 33 UU PDP") || !strings.Contains(bodySens, "PJ Uji") {
 		t.Errorf("cetak hasil sensitif rujukan salah (code=%d)", code)
 	}
+	for _, want := range []string{"Nilai rujukan", "/labkesda/spesimen/" + spSens.Kode + "/pdf", "Unduh PDF ber-QR"} {
+		if !strings.Contains(bodySens, want) {
+			t.Errorf("cetak hasil rujukan kurang %q", want)
+		}
+	}
+	if strings.Contains(bodySens, "menyusul") {
+		t.Error("cetak hasil rujukan masih memuat kalimat usang 'menyusul'")
+	}
+
+	// 4b. Rujukan GDS dengan nilai kritis (450 -> Kritis tinggi) menampilkan tanda dan banner nilai kritis.
+	kKritis, err := b.lk.DaftarKunjungan(unit, "P-0003", "UMUM", "dr. Contoh A", "UMUM", "Sakit", pelDok)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := b.s.rj.Simpan(kKritis.ID, "penunjang", nil, map[string][]string{"lab": {"GDS"}}, pelDok); err != nil {
+		t.Fatal(err)
+	}
+	spKritis, err := b.s.Rujuk(ctx, unit.ID, kKritis.ID, []string{"GDS"}, "Analis", pelDok)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := b.s.Terima(ctx, spKritis.Kode, "Analis", olehLab); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := b.s.IsiHasil(ctx, spKritis.Kode, map[string]string{"GDS": "450"}, "", "Analis", olehLab); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := b.s.Validasi(ctx, spKritis.Kode, "PJ Uji", olehLab); err != nil {
+		t.Fatal(err)
+	}
+	codeK, bodyKritis := b.get("/labkesda/spesimen/"+spKritis.Kode+"/cetak", lab)
+	if codeK != http.StatusOK {
+		t.Fatalf("cetak hasil kritis = %d, want 200", codeK)
+	}
+	for _, want := range []string{"70", "139", "(Kritis tinggi)", "Terdapat nilai kritis"} {
+		if !strings.Contains(bodyKritis, want) {
+			t.Errorf("cetak hasil kritis kurang %q", want)
+		}
+	}
+	lowK := strings.ToLower(bodyKritis)
+	if strings.Contains(lowK, "onclick=") || strings.Contains(lowK, "style=") || strings.Contains(lowK, "<style") || adaScriptInline(bodyKritis) {
+		t.Error("halaman cetak kritis tidak boleh memuat script/style/handler inline (CSP)")
+	}
 
 	// 5. Spesimen mandiri: kuitansi 422 sebelum bayar, 200 setelah bayar; cetak hasil sensitif HBsAg memuat peringatan.
 	pas, _ := b.lk.PasienByID("P-0001")

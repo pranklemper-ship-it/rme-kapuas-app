@@ -22,6 +22,19 @@
     <a class="btn btn-ghost btn-sm" href="/labkesda/rekap" {{if eq .Tab "rekap"}}aria-current="page"{{end}}>{{icon "clipboard-list"}} Rekap</a>
   </nav>
   <div class="topbar-spacer"></div>
+  <details class="menu-wrap">
+    <summary class="icon-btn" aria-label="Bantuan ruang kerja Labkesda" title="Bantuan alur kerja Labkesda"><strong>?</strong></summary>
+    <div class="dropdown dd-right bantuan" role="region" aria-label="Panduan singkat Labkesda">
+      <p class="dd-judul">Panduan alur kerja Labkesda</p>
+      <ul class="small">
+        <li><strong>Spesimen rujukan:</strong> pindai barcode, catat kondisi saat diterima, isi hasil, lalu validasi PJ dengan ceklis KMK 2011/2022 dan PIN.</li>
+        <li><strong>Pasien mandiri:</strong> cari atau daftarkan pasien, pilih pemeriksaan (Perda 9/2025), terima retribusi tunai sebelum pengambilan sampel.</li>
+        <li><strong>Cetak &amp; PDF ber-QR:</strong> setelah status <em>SELESAI</em>, gunakan <em>Unduh PDF ber-QR</em> untuk dokumen resmi terverifikasi QR.</li>
+        <li><strong>Pasal 33 UU PDP:</strong> hasil sensitif (Anti-HIV, HBsAg, NAPZA) diserahkan langsung dengan konseling dan ditahan dari verifikasi QR publik.</li>
+        <li><strong>Rekap:</strong> ringkasan bulanan agregat dan ekspor <code>.xlsx</code> tanpa identitas pasien.</li>
+      </ul>
+    </div>
+  </details>
   <button type="button" class="icon-btn" id="btn-tema" aria-label="Ganti tema tampilan" title="Ganti tema tampilan"><span class="tema-bulat" aria-hidden="true"></span></button>
   <div class="menu-wrap">
     <button type="button" class="icon-btn" id="btn-user" aria-label="Akun dan pengaturan" aria-expanded="false" aria-controls="user-panel">{{icon "user-round"}}</button>
