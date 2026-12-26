@@ -367,11 +367,33 @@ func (s *Store) DaftarPeriode(ctx context.Context, dari, sampai time.Time) ([]Sp
 
 // ubah menerapkan perubahan f pada salinan spesimen, menyimpannya di luar kunci s.mu, lalu mengganti data di memori.
 func (s *Store) ubah(ctx context.Context, kode string, f func(x *Spesimen) error) (Spesimen, error) {
+	kode = strings.ToUpper(strings.TrimSpace(kode))
+	if kode == "" {
+		return Spesimen{}, ErrTidakAda
+	}
 	s.mu.Lock()
 	asli, ok := s.data[kode]
 	if !ok {
+		simpanAwal := s.simpan
 		s.mu.Unlock()
-		return Spesimen{}, ErrTidakAda
+		fb, bisa := simpanAwal.(pembacaKode)
+		if !bisa {
+			return Spesimen{}, ErrTidakAda
+		}
+		dariDB, ada, err := fb.AmbilByKode(ctx, kode)
+		if err != nil {
+			return Spesimen{}, fmt.Errorf("ambil spesimen: %w", err)
+		}
+		if !ada {
+			return Spesimen{}, ErrTidakAda
+		}
+		s.mu.Lock()
+		if sudah, adaLagi := s.data[kode]; adaLagi {
+			asli = sudah
+		} else {
+			cpDB := dariDB.salin()
+			asli = &cpDB
+		}
 	}
 	if s.proses[kode] {
 		s.mu.Unlock()
@@ -396,11 +418,12 @@ func (s *Store) ubah(ctx context.Context, kode string, f func(x *Spesimen) error
 	s.proses[kode] = true
 	s.mu.Unlock()
 
-	err := func() (err error) {
+	err := func() error {
+		sukses := false
 		defer func() {
 			s.mu.Lock()
 			delete(s.proses, kode)
-			if err == nil {
+			if sukses {
 				cp := x.salin()
 				s.data[kode] = &cp
 			}
@@ -409,6 +432,7 @@ func (s *Store) ubah(ctx context.Context, kode string, f func(x *Spesimen) error
 		if e := simpan.Ubah(ctx, x, lama); e != nil {
 			return fmt.Errorf("simpan spesimen: %w", e)
 		}
+		sukses = true
 		return nil
 	}()
 	if err != nil {
@@ -445,7 +469,7 @@ func (s *Store) Tolak(ctx context.Context, kode, alasan, olehNama string, oleh a
 		return nil
 	})
 	if err == nil {
-		s.rj.Lk.Catat(oleh, "UPDATE spesimen ditolak", kode)
+		s.rj.Lk.Catat(oleh, "UPDATE spesimen ditolak", x.Kode)
 	}
 	return x, err
 }
@@ -501,7 +525,7 @@ func (s *Store) IsiHasil(ctx context.Context, kode string, nilai map[string]stri
 		return nil
 	})
 	if err == nil {
-		s.rj.Lk.Catat(oleh, "UPDATE hasil spesimen", kode)
+		s.rj.Lk.Catat(oleh, "UPDATE hasil spesimen", x.Kode)
 	}
 	return x, err
 }

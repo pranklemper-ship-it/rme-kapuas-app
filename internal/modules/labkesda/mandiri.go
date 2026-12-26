@@ -88,7 +88,7 @@ func (s *Store) Bayar(ctx context.Context, kode, olehNama string, oleh audit.Pel
 		return nil
 	})
 	if err == nil {
-		s.rj.Lk.Catat(oleh, "PAYMENT retribusi lab mandiri", kode)
+		s.rj.Lk.Catat(oleh, "PAYMENT retribusi lab mandiri", x.Kode)
 	}
 	return x, err
 }

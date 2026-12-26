@@ -60,7 +60,7 @@ func (s *Store) TerimaKondisi(ctx context.Context, kode, kondisi, olehNama strin
 		return nil
 	})
 	if err == nil {
-		s.rj.Lk.Catat(oleh, "UPDATE spesimen diterima", kode)
+		s.rj.Lk.Catat(oleh, "UPDATE spesimen diterima", x.Kode)
 	}
 	return x, err
 }
@@ -91,7 +91,7 @@ func (s *Store) AturRujukan(ctx context.Context, kode string, rujukan map[string
 		return nil
 	})
 	if err == nil {
-		s.rj.Lk.Catat(oleh, "UPDATE nilai rujukan spesimen", kode)
+		s.rj.Lk.Catat(oleh, "UPDATE nilai rujukan spesimen", x.Kode)
 	}
 	return x, err
 }
@@ -167,7 +167,7 @@ func (s *Store) IsiHasilMandiri(ctx context.Context, kode string, nilai, rujukan
 		return nil
 	})
 	if err == nil {
-		s.rj.Lk.Catat(oleh, "UPDATE hasil spesimen", kode)
+		s.rj.Lk.Catat(oleh, "UPDATE hasil spesimen", x.Kode)
 	}
 	return x, err
 }
